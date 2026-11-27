@@ -1,0 +1,87 @@
+import streamlit as st
+import pandas as pd
+import sqlite3
+import os
+
+st.set_page_config(page_title="Projet Data Collection", layout="wide")
+
+st.title("Application de Collecte de Données - Examen")
+st.markdown("Application de scraping, visualisation et évaluation des données.")
+
+tab1, tab2, tab3, tab4 = st.tabs([
+    "1. Collecte de données", 
+    "2. Importation no-code", 
+    "3. Tableau de bord", 
+    "4. Formulaire d'évaluation"
+])
+
+with tab1:
+    st.header("Scraper des données")
+    st.info("Le scraping complet via Selenium a été effectué sur Google Colab (voir le notebook fourni dans le repo).")
+    
+    st.subheader("Données déjà collectées")
+    col1, col2 = st.columns(2)
+    with col1:
+        st.write("Books to Scrape (Selenium)")
+        st.write("998 livres collectés et nettoyés.")
+    with col2:
+        st.write("Gaaraas (Selenium)")
+        st.write("243 voitures collectées et nettoyées.")
+        
+    st.write("Vous pouvez visualiser ces données dans l'onglet 'Dashboard'.")
+
+with tab2:
+    st.header("Télécharger les données brutes (Web Scraper)")
+    st.write("Importez ici vos fichiers CSV issus de l'extension Chrome 'Web Scraper'.")
+    
+    uploaded_file = st.file_uploader("Choisir un fichier CSV brut", type="csv")
+    
+    if uploaded_file is not None:
+        df_raw = pd.read_csv(uploaded_file)
+        st.write("Aperçu des données brutes :")
+        st.dataframe(df_raw.head(10))
+        
+        csv = df_raw.to_csv(index=False).encode('utf-8')
+        st.download_button(
+            label="Télécharger ce fichier",
+            data=csv,
+            file_name='donnees_brutes.csv',
+            mime='text/csv',
+        )
+
+with tab3:
+    st.header("Dashboard des données nettoyées")
+    
+    source = st.selectbox("Choisir une source de données", ["Books to Scrape", "Gaaraas Auto"])
+    
+    if source == "Books to Scrape":
+        if os.path.exists('data/books_clean.csv'):
+            df_books = pd.read_csv('data/books_clean.csv')
+            st.write(f"Total : {len(df_books)} livres.")
+            st.dataframe(df_books.head(20))
+            
+            st.subheader("Prix des livres")
+            st.bar_chart(df_books['V2_prix'].head(20))
+        else:
+            st.error("Fichier books_clean.csv introuvable dans le dossier data/")
+            
+    elif source == "Gaaraas Auto":
+        if os.path.exists('data/gaaraas_clean.csv'):
+            df_gaaraas = pd.read_csv('data/gaaraas_clean.csv')
+            st.write(f"Total : {len(df_gaaraas)} voitures.")
+            st.dataframe(df_gaaraas.head(20))
+            
+            st.subheader("Répartition des marques")
+            st.bar_chart(df_gaaraas['V1_marque'].value_counts().head(10))
+        else:
+            st.error("Fichier gaaraas_clean.csv introuvable dans le dossier data/")
+
+with tab4:
+    st.header("Formulaires d'évaluation")
+    st.write("Merci de donner votre avis sur cette application.")
+    
+    st.markdown("### Formulaire Kobo")
+    st.markdown("[Cliquez ici pour accéder au formulaire Kobo](#)") 
+    
+    st.markdown("### Formulaire Google Forms")
+    st.markdown("[Cliquez ici pour accéder au formulaire Google Forms](#)")
