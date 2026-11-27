@@ -32,22 +32,31 @@ with tab1:
 
 with tab2:
     st.header("Télécharger les données brutes (Web Scraper)")
-    st.write("Importez ici vos fichiers CSV issus de l'extension Chrome 'Web Scraper'.")
+    st.write("Les fichiers ci-dessous ont été extraits avec l'extension Chrome 'Web Scraper' (sans nettoyage).")
     
-    uploaded_file = st.file_uploader("Choisir un fichier CSV brut", type="csv")
-    
-    if uploaded_file is not None:
-        df_raw = pd.read_csv(uploaded_file)
-        st.write("Aperçu des données brutes :")
-        st.dataframe(df_raw.head(10))
+    st.subheader("Données brutes Books to Scrape")
+    try:
+        with open('books_raw_webscraper.csv', 'rb') as f:
+            st.download_button(
+                label="Télécharger books_raw_webscraper.csv",
+                data=f,
+                file_name='books_raw_webscraper.csv',
+                mime='text/csv',
+            )
+    except FileNotFoundError:
+        st.warning("Le fichier books_raw_webscraper.csv n'est pas encore disponible sur le dépôt.")
         
-        csv = df_raw.to_csv(index=False).encode('utf-8')
-        st.download_button(
-            label="Télécharger ce fichier",
-            data=csv,
-            file_name='donnees_brutes.csv',
-            mime='text/csv',
-        )
+    st.subheader("Données brutes Gaaraas")
+    try:
+        with open('gaaraas_raw_webscraper.csv', 'rb') as f:
+            st.download_button(
+                label="Télécharger gaaraas_raw_webscraper.csv",
+                data=f,
+                file_name='gaaraas_raw_webscraper.csv',
+                mime='text/csv',
+            )
+    except FileNotFoundError:
+        st.warning("Le fichier gaaraas_raw_webscraper.csv n'est pas encore disponible sur le dépôt.")
 
 with tab3:
     st.header("Dashboard des données nettoyées")
