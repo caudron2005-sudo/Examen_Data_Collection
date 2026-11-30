@@ -41,13 +41,13 @@ with tab2:
     try:
         df_books_raw = pd.read_csv('book_raw_webscraper.csv')
         st.write(f"{df_books_raw.shape[0]} lignes, {df_books_raw.shape[1]} colonnes")
-        st.dataframe(df_books_raw, use_container_width=True)
+        st.dataframe(df_book_raw, use_container_width=True)
         
         with open('books_raw_webscraper.csv', 'rb') as f:
             st.download_button(
                 label="Télécharger Books to Scrape",
                 data=f,
-                file_name='books_raw_webscraper.csv',
+                file_name='book_raw_webscraper.csv',
                 mime='text/csv',
             )
     except FileNotFoundError:
