@@ -34,18 +34,18 @@ with tab1:
     st.write("Vous pouvez visualiser ces données dans l'onglet 'Tableau de bord'.")
 
 with tab2:
-    st.header("Télécharger les données brutes (Web Scraper)")
-    st.write("Les fichiers ci-dessous ont été extraits avec l'extension Chrome 'Web Scraper' (sans nettoyage).")
+    st.header("Télécharger les données brutes (non nettoyées)")
+    st.write("Books, Gaaraas et Dakar-Auto : export de l'extension Web Scraper.")
     
-    st.subheader("Données brutes Books to Scrape")
+    st.subheader("Books to Scrape")
     try:
         df_books_raw = pd.read_csv('books_raw_webscraper.csv')
-        st.write("Aperçu des données brutes :")
-        st.dataframe(df_books_raw.head(5))
+        # C'est cette ligne qui va afficher "X lignes, Y colonnes" et prendre toute la largeur
+        st.dataframe(df_books_raw, use_container_width=True)
         
         with open('books_raw_webscraper.csv', 'rb') as f:
             st.download_button(
-                label="Télécharger books_raw_webscraper.csv",
+                label="Télécharger Books to Scrape",
                 data=f,
                 file_name='books_raw_webscraper.csv',
                 mime='text/csv',
@@ -53,15 +53,14 @@ with tab2:
     except FileNotFoundError:
         st.warning("Le fichier books_raw_webscraper.csv n'est pas encore disponible.")
         
-    st.subheader("Données brutes Gaaraas")
+    st.subheader("Gaaraas")
     try:
         df_gaaraas_raw = pd.read_csv('gaaraas_raw_webscraper.csv')
-        st.write("Aperçu des données brutes :")
-        st.dataframe(df_gaaraas_raw.head(5))
+        st.dataframe(df_gaaraas_raw, use_container_width=True)
         
         with open('gaaraas_raw_webscraper.csv', 'rb') as f:
             st.download_button(
-                label="Télécharger gaaraas_raw_webscraper.csv",
+                label="Télécharger Gaaraas",
                 data=f,
                 file_name='gaaraas_raw_webscraper.csv',
                 mime='text/csv',
@@ -69,15 +68,14 @@ with tab2:
     except FileNotFoundError:
         st.warning("Le fichier gaaraas_raw_webscraper.csv n'est pas encore disponible.")
 
-    st.subheader("Données brutes Dakar-Auto")
+    st.subheader("Dakar-Auto")
     try:
         df_dakar_raw = pd.read_csv('dakar_auto_raw_webscraper.csv')
-        st.write("Aperçu des données brutes :")
-        st.dataframe(df_dakar_raw.head(5))
+        st.dataframe(df_dakar_raw, use_container_width=True)
         
         with open('dakar_auto_raw_webscraper.csv', 'rb') as f:
             st.download_button(
-                label="Télécharger dakar_auto_raw_webscraper.csv",
+                label="Télécharger Dakar-Auto",
                 data=f,
                 file_name='dakar_auto_raw_webscraper.csv',
                 mime='text/csv',
