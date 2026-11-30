@@ -16,11 +16,10 @@ tab1, tab2, tab3, tab4 = st.tabs([
 ])
 
 with tab1:
-    st.header("Scraper des données")
+    st.header("Collecte de données")
     st.info("Le scraping complet via Selenium a été effectué sur Google Colab (voir le notebook fourni dans le repo).")
     
     st.subheader("Données déjà collectées")
-        st.subheader("Données déjà collectées")
     col1, col2, col3 = st.columns(3)
     with col1:
         st.write("**Books to Scrape**")
@@ -33,8 +32,6 @@ with tab1:
         st.write("Données collectées via Selenium.")
         
     st.write("Vous pouvez visualiser ces données dans l'onglet 'Tableau de bord'.")
-        
-    st.write("Vous pouvez visualiser ces données dans l'onglet 'Dashboard'.")
 
 with tab2:
     st.header("Télécharger les données brutes (Web Scraper)")
