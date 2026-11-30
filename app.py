@@ -60,7 +60,21 @@ with tab2:
             )
     except FileNotFoundError:
         st.warning("Le fichier gaaraas_raw_webscraper.csv n'est pas encore disponible sur le dépôt.")
-
+    st.subheader("Données brutes Dakar-Auto")
+    try:
+        df_dakar_raw = pd.read_csv('dakar_auto_raw_webscraper.csv')
+        st.write("Aperçu des données brutes :")
+        st.dataframe(df_dakar_raw.head(5))
+        
+        with open('dakar_auto_raw_webscraper.csv', 'rb') as f:
+            st.download_button(
+                label="Télécharger dakar_auto_raw_webscraper.csv",
+                data=f,
+                file_name='dakar_auto_raw_webscraper.csv',
+                mime='text/csv',
+            )
+    except FileNotFoundError:
+        st.warning("Le fichier dakar_auto_raw_webscraper.csv n'est pas encore disponible.")
 with tab3:
     st.header("Dashboard des données nettoyées")
     
