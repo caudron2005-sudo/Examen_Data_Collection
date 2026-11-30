@@ -34,39 +34,66 @@ with tab1:
         
     st.write("Vous pouvez visualiser ces données dans l'onglet 'Tableau de bord'.")
 
+# --- ONGLET 2 : SCRAPING MULTI-PAGES ---
 with tab2:
     st.header("Scraper des données sur plusieurs pages")
-    st.write("Choisissez le nombre de pages à parcourir pour extraire les livres en direct.")
+    st.write("Choisissez le site et le nombre de pages à parcourir.")
     
-    nb_pages = st.slider("Nombre de pages (Books to Scrape) :", min_value=1, max_value=10, value=2)
+    site = st.selectbox("Site à scraper", ["Livres (books.toscrape.com)", "Voitures (gaaraas.com)", "Voitures (dakar-auto.com)"])
+    nb_pages = st.slider("Nombre de pages à parcourir :", min_value=1, max_value=10, value=2)
     
-    if st.button("Lancer le scraping en direct"):
+    if st.button("Lancer le scraping"):
         with st.spinner("Scraping en cours..."):
             import requests
             from bs4 import BeautifulSoup
             
             data_live = []
-            for i in range(1, nb_pages + 1):
-                url = f"https://books.toscrape.com/catalogue/page-{i}.html"
-                reponse = requests.get(url)
-                soup = BeautifulSoup(reponse.text, 'html.parser')
+            
+            if site == "Livres (books.toscrape.com)":
+                for i in range(1, nb_pages + 1):
+                    url = f"https://books.toscrape.com/catalogue/page-{i}.html"
+                    reponse = requests.get(url)
+                    soup = BeautifulSoup(reponse.text, 'html.parser')
+                    for livre in soup.find_all('article', class_='product_pod'):
+                        data_live.append({
+                            'Titre': livre.find('h3').find('a')['title'],
+                            'Prix': livre.find('p', class_='price_color').text
+                        })
+                        
+            elif site == "Voitures (gaaraas.com)":
+                for i in range(1, nb_pages + 1):
+                    url = f"https://www.gaaraas.com/fr/users/dakar-auto?page={i}"
+                    reponse = requests.get(url, headers={'User-Agent': 'Mozilla/5.0'})
+                    soup = BeautifulSoup(reponse.text, 'html.parser')
+                    for card in soup.find_all('div', class_='common-ad-card'):
+                        data_live.append({
+                            'Annonce': card.text.strip().replace('\n', ' | ')
+                        })
+                        
+            elif site == "Voitures (dakar-auto.com)":
+                for i in range(1, nb_pages + 1):
+                    url = f"https://dakar-auto.com/senegal/voitures-4?page={i}"
+                    reponse = requests.get(url, headers={'User-Agent': 'Mozilla/5.0'})
+                    soup = BeautifulSoup(reponse.text, 'html.parser')
+                    for h2 in soup.find_all('h2'):
+                        data_live.append({
+                            'Annonce': h2.text.strip()
+                        })
+
+            if len(data_live) > 0:
+                df_live = pd.DataFrame(data_live)
+                st.success(f"Scraping terminé ! {len(df_live)} éléments récupérés.")
+                st.dataframe(df_live, use_container_width=True)
                 
-                for livre in soup.find_all('article', class_='product_pod'):
-                    titre = livre.find('h3').find('a')['title']
-                    prix = livre.find('p', class_='price_color').text
-                    data_live.append({'Titre': titre, 'Prix': prix})
-            
-            df_live = pd.DataFrame(data_live)
-            st.success(f"Scraping terminé ! {len(df_live)} livres récupérés.")
-            st.dataframe(df_live, use_container_width=True)
-            
-            csv_live = df_live.to_csv(index=False).encode('utf-8')
-            st.download_button(
-                label="Télécharger ces données",
-                data=csv_live,
-                file_name='books_live_scraped.csv',
-                mime='text/csv',
-            )
+                csv_live = df_live.to_csv(index=False).encode('utf-8')
+                st.download_button(
+                    label="Télécharger ces données",
+                    data=csv_live,
+                    file_name='donnees_live_scraped.csv',
+                    mime='text/csv',
+                )
+            else:
+                st.error("Le site a bloqué la requête ou aucune donnée n'a été trouvée. Veuillez utiliser le notebook Colab avec Selenium.")
 
 with tab3:
     st.header("Télécharger les données brutes (Web Scraper)")
@@ -77,52 +104,33 @@ with tab3:
         df_books_raw = pd.read_csv('books_raw_webscraper1.csv')
         st.write(f"{df_books_raw.shape[0]} lignes, {df_books_raw.shape[1]} colonnes")
         st.dataframe(df_books_raw, use_container_width=True)
-        
         with open('books_raw_webscraper1.csv', 'rb') as f:
-            st.download_button(
-                label="Télécharger books_raw_webscraper1.csv",
-                data=f,
-                file_name='books_raw_webscraper1.csv',
-                mime='text/csv',
-            )
+            st.download_button(label="Télécharger books_raw_webscraper1.csv", data=f, file_name='books_raw_webscraper1.csv', mime='text/csv')
     except FileNotFoundError:
-        st.warning("Le fichier books_raw_webscraper1.csv n'est pas encore disponible.")
+        st.warning("Fichier introuvable.")
         
     st.subheader("Données brutes Gaaraas")
     try:
         df_gaaraas_raw = pd.read_csv('gaaraas_raw_webscraper.csv')
         st.write(f"{df_gaaraas_raw.shape[0]} lignes, {df_gaaraas_raw.shape[1]} colonnes")
         st.dataframe(df_gaaraas_raw, use_container_width=True)
-        
         with open('gaaraas_raw_webscraper.csv', 'rb') as f:
-            st.download_button(
-                label="Télécharger gaaraas_raw_webscraper.csv",
-                data=f,
-                file_name='gaaraas_raw_webscraper.csv',
-                mime='text/csv',
-            )
+            st.download_button(label="Télécharger gaaraas_raw_webscraper.csv", data=f, file_name='gaaraas_raw_webscraper.csv', mime='text/csv')
     except FileNotFoundError:
-        st.warning("Le fichier gaaraas_raw_webscraper.csv n'est pas encore disponible.")
+        st.warning("Fichier introuvable.")
 
     st.subheader("Données brutes Dakar-Auto")
     try:
         df_dakar_raw = pd.read_csv('dakar_auto_raw_webscraper.csv')
         st.write(f"{df_dakar_raw.shape[0]} lignes, {df_dakar_raw.shape[1]} colonnes")
         st.dataframe(df_dakar_raw, use_container_width=True)
-        
         with open('dakar_auto_raw_webscraper.csv', 'rb') as f:
-            st.download_button(
-                label="Télécharger dakar_auto_raw_webscraper.csv",
-                data=f,
-                file_name='dakar_auto_raw_webscraper.csv',
-                mime='text/csv',
-            )
+            st.download_button(label="Télécharger dakar_auto_raw_webscraper.csv", data=f, file_name='dakar_auto_raw_webscraper.csv', mime='text/csv')
     except FileNotFoundError:
-        st.warning("Le fichier dakar_auto_raw_webscraper.csv n'est pas encore disponible.")
+        st.warning("Fichier introuvable.")
 
 with tab4:
     st.header("Dashboard des données nettoyées")
-    
     source = st.selectbox("Choisir une source de données", ["Books to Scrape", "Gaaraas Auto", "Dakar-Auto"])
     
     if source == "Books to Scrape":
@@ -130,37 +138,29 @@ with tab4:
             df_books = pd.read_csv('data/books_clean.csv')
             st.write(f"Total : {len(df_books)} livres.")
             st.dataframe(df_books.head(20))
-            st.subheader("Prix des livres")
             st.bar_chart(df_books['V2_prix'].head(20))
         else:
-            st.error("Fichier books_clean.csv introuvable dans data/")
-            
+            st.error("Fichier introuvable.")
     elif source == "Gaaraas Auto":
         if os.path.exists('data/gaaraas_clean.csv'):
             df_gaaraas = pd.read_csv('data/gaaraas_clean.csv')
             st.write(f"Total : {len(df_gaaraas)} voitures.")
             st.dataframe(df_gaaraas.head(20))
-            st.subheader("Répartition des marques")
             st.bar_chart(df_gaaraas['V1_marque'].value_counts().head(10))
         else:
-            st.error("Fichier gaaraas_clean.csv introuvable dans data/")
-
+            st.error("Fichier introuvable.")
     elif source == "Dakar-Auto":
         if os.path.exists('data/dakar_auto_clean.csv'):
             df_dakar = pd.read_csv('data/dakar_auto_clean.csv')
             st.write(f"Total : {len(df_dakar)} voitures.")
             st.dataframe(df_dakar.head(20))
-            st.subheader("Types de véhicules")
             st.bar_chart(df_dakar['V3_type_vehicule'].value_counts().head(10))
         else:
-            st.error("Fichier dakar_auto_clean.csv introuvable dans data/")
+            st.error("Fichier introuvable.")
 
 with tab5:
     st.header("Formulaires d'évaluation")
-    st.write("Merci de donner votre avis sur cette application.")
-    
     st.subheader("Formulaire Kobo")
     st.markdown("[Cliquez ici pour accéder au formulaire Kobo](https://ee-eu.kobotoolbox.org/x/ex9p5OyF)")
-    
     st.subheader("Formulaire Google Forms")
     st.markdown("[Cliquez ici pour accéder au formulaire Google Forms](https://forms.gle/3vg95FNpRBSqUdaP9)")
