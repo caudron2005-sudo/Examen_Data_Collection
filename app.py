@@ -15,7 +15,7 @@ tab1, tab2, tab3, tab4 = st.tabs([
     "4. Formulaire d'évaluation"
 ])
 
-wwith tab1:
+with tab1:
     st.header("Collecte de données")
     
     st.subheader("Scraper en direct (Démo sur le Cloud)")
