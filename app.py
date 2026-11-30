@@ -15,11 +15,44 @@ tab1, tab2, tab3, tab4 = st.tabs([
     "4. Formulaire d'évaluation"
 ])
 
-with tab1:
+wwith tab1:
     st.header("Collecte de données")
-    st.info("Le scraping complet via Selenium a été effectué sur Google Colab (voir le notebook fourni dans le repo).")
     
-    st.subheader("Données déjà collectées")
+    st.subheader("Scraper en direct (Démo sur le Cloud)")
+    st.write("Puisque Selenium ne tourne pas sur Streamlit Cloud, cette démo utilise une méthode allégée pour extraire les livres en direct.")
+    
+    nb_pages = st.slider("Nombre de pages à scraper (Books to Scrape) :", min_value=1, max_value=5, value=2)
+    
+    if st.button("Lancer le scraping"):
+        with st.spinner("Scraping en cours..."):
+            import requests
+            from bs4 import BeautifulSoup
+            
+            data_live = []
+            for i in range(1, nb_pages + 1):
+                url = f"https://books.toscrape.com/catalogue/page-{i}.html"
+                reponse = requests.get(url)
+                soup = BeautifulSoup(reponse.text, 'html.parser')
+                
+                for livre in soup.find_all('article', class_='product_pod'):
+                    titre = livre.find('h3').find('a')['title']
+                    prix = livre.find('p', class_='price_color').text
+                    data_live.append({'Titre': titre, 'Prix': prix})
+            
+            df_live = pd.DataFrame(data_live)
+            st.success(f"Scraping terminé ! {len(df_live)} livres récupérés.")
+            st.dataframe(df_live, use_container_width=True)
+            
+            csv_live = df_live.to_csv(index=False).encode('utf-8')
+            st.download_button(
+                label="Télécharger ces données",
+                data=csv_live,
+                file_name='books_live_scraped.csv',
+                mime='text/csv',
+            )
+
+    st.divider()
+    st.subheader("Données déjà collectées via Selenium (Colab)")
     col1, col2, col3 = st.columns(3)
     with col1:
         st.write("**Books to Scrape**")
@@ -29,7 +62,7 @@ with tab1:
         st.write("243 voitures collectées.")
     with col3:
         st.write("**Dakar-Auto**")
-        st.write("Données collectées via Selenium.")
+        st.write("100 voitures collectées.")
         
     st.write("Vous pouvez visualiser ces données dans l'onglet 'Tableau de bord'.")
 
