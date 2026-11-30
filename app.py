@@ -89,8 +89,8 @@ with tab4:
     st.header("Formulaires d'évaluation")
     st.write("Merci de donner votre avis sur cette application.")
     
-    st.markdown("### Formulaire Kobo")
-    st.markdown("[Cliquez ici pour accéder au formulaire Kobo](#)") 
+    st.markdown(" Formulaire Kobo")
+    st.markdown("[Cliquez ici pour accéder au formulaire Kobo](https://ee-eu.kobotoolbox.org/x/ex9p5OyF)")
     
-    st.markdown("### Formulaire Google Forms")
-    st.markdown("[Cliquez ici pour accéder au formulaire Google Forms](#)")
+    st.markdown(" Formulaire Google Forms")
+    st.markdown("[Cliquez ici pour accéder au formulaire Google Forms](https://forms.gle/3vg95FNpRBSqUdaP9)")
