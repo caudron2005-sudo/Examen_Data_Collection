@@ -40,7 +40,7 @@ with tab2:
     st.subheader("Books to Scrape")
     try:
         df_books_raw = pd.read_csv('books_raw_webscraper.csv')
-        # C'est cette ligne qui va afficher "X lignes, Y colonnes" et prendre toute la largeur
+        st.write(f"{df_books_raw.shape[0]} lignes, {df_books_raw.shape[1]} colonnes")
         st.dataframe(df_books_raw, use_container_width=True)
         
         with open('books_raw_webscraper.csv', 'rb') as f:
@@ -56,6 +56,7 @@ with tab2:
     st.subheader("Gaaraas")
     try:
         df_gaaraas_raw = pd.read_csv('gaaraas_raw_webscraper.csv')
+        st.write(f"{df_gaaraas_raw.shape[0]} lignes, {df_gaaraas_raw.shape[1]} colonnes")
         st.dataframe(df_gaaraas_raw, use_container_width=True)
         
         with open('gaaraas_raw_webscraper.csv', 'rb') as f:
@@ -71,6 +72,7 @@ with tab2:
     st.subheader("Dakar-Auto")
     try:
         df_dakar_raw = pd.read_csv('dakar_auto_raw_webscraper.csv')
+        st.write(f"{df_dakar_raw.shape[0]} lignes, {df_dakar_raw.shape[1]} colonnes")
         st.dataframe(df_dakar_raw, use_container_width=True)
         
         with open('dakar_auto_raw_webscraper.csv', 'rb') as f:
