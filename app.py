@@ -66,57 +66,12 @@ with tab1:
         
     st.write("Vous pouvez visualiser ces données dans l'onglet 'Tableau de bord'.")
 
-with tab2:
-    st.header("Télécharger les données brutes (non nettoyées)")
-    st.write("Books, Gaaraas et Dakar-Auto : export de l'extension Web Scraper.")
-    
-    st.subheader("Books to Scrape")
-    try:
-        df_books_raw = pd.read_csv('books_raw_webscraper1.csv')
-        st.write(f"{df_books_raw.shape[0]} lignes, {df_books_raw.shape[1]} colonnes")
-        st.dataframe(df_books_raw, use_container_width=True)
-        
-        with open('books_raw_webscraper1.csv', 'rb') as f:
-            st.download_button(
-                label="Télécharger Books to Scrape",
-                data=f,
-                file_name='books_raw_webscraper1.csv',
-                mime='text/csv',
-            )
-    except FileNotFoundError:
-        st.warning("Le fichier books_raw_webscraper1.csv n'est pas encore disponible.")
-        
-    st.subheader("Gaaraas")
-    try:
-        df_gaaraas_raw = pd.read_csv('gaaraas_raw_webscraper.csv')
-        st.write(f"{df_gaaraas_raw.shape[0]} lignes, {df_gaaraas_raw.shape[1]} colonnes")
-        st.dataframe(df_gaaraas_raw, use_container_width=True)
-        
-        with open('gaaraas_raw_webscraper.csv', 'rb') as f:
-            st.download_button(
-                label="Télécharger Gaaraas",
-                data=f,
-                file_name='gaaraas_raw_webscraper.csv',
-                mime='text/csv',
-            )
-    except FileNotFoundError:
-        st.warning("Le fichier gaaraas_raw_webscraper.csv n'est pas encore disponible.")
-
-    st.subheader("Dakar-Auto")
-    try:
-        df_dakar_raw = pd.read_csv('dakar_auto_raw_webscraper.csv')
-        st.write(f"{df_dakar_raw.shape[0]} lignes, {df_dakar_raw.shape[1]} colonnes")
-        st.dataframe(df_dakar_raw, use_container_width=True)
-        
-        with open('dakar_auto_raw_webscraper.csv', 'rb') as f:
-            st.download_button(
-                label="Télécharger Dakar-Auto",
-                data=f,
-                file_name='dakar_auto_raw_webscraper.csv',
-                mime='text/csv',
-            )
-    except FileNotFoundError:
-        st.warning("Le fichier dakar_auto_raw_webscraper.csv n'est pas encore disponible.")
+    st.markdown("Cette application permet de collecter, télécharger et visualiser des données sur des livres, des voitures d'occasion et la climatologie du Sénégal.")
+    st.markdown("- **Bibliothèques Python** : pandas, streamlit, requests, BeautifulSoup")
+    st.markdown("- **Sources des données** : [Books to Scrape](https://books.toscrape.com), [Gaaraas](https://www.gaaraas.com), [Dakar Auto](https://dakar-auto.com)")
+    st.write("")
+    st.header("Scraper des données sur plusieurs pages")
+    st.write("Choisissez le site et le nombre de pages à parcourir (100 pages au maximum). La collecte s'arrête d'elle-même quand le site n'a plus de pages.")
 
 with tab3:
     st.header("Dashboard des données nettoyées")
