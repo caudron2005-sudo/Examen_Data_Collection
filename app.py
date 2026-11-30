@@ -37,7 +37,6 @@ with tab2:
     st.header("Télécharger les données brutes (Web Scraper)")
     st.write("Les fichiers ci-dessous ont été extraits avec l'extension Chrome 'Web Scraper' (sans nettoyage).")
     
-    # --- BOOKS ---
     st.subheader("Données brutes Books to Scrape")
     try:
         df_books_raw = pd.read_csv('books_raw_webscraper.csv')
@@ -54,7 +53,6 @@ with tab2:
     except FileNotFoundError:
         st.warning("Le fichier books_raw_webscraper.csv n'est pas encore disponible.")
         
-    # --- GAARAAS ---
     st.subheader("Données brutes Gaaraas")
     try:
         df_gaaraas_raw = pd.read_csv('gaaraas_raw_webscraper.csv')
@@ -71,7 +69,6 @@ with tab2:
     except FileNotFoundError:
         st.warning("Le fichier gaaraas_raw_webscraper.csv n'est pas encore disponible.")
 
-    # --- DAKAR AUTO ---
     st.subheader("Données brutes Dakar-Auto")
     try:
         df_dakar_raw = pd.read_csv('dakar_auto_raw_webscraper.csv')
@@ -87,39 +84,48 @@ with tab2:
             )
     except FileNotFoundError:
         st.warning("Le fichier dakar_auto_raw_webscraper.csv n'est pas encore disponible.")
+
 with tab3:
     st.header("Dashboard des données nettoyées")
     
-    source = st.selectbox("Choisir une source de données", ["Books to Scrape", "Gaaraas Auto"])
+    source = st.selectbox("Choisir une source de données", ["Books to Scrape", "Gaaraas Auto", "Dakar-Auto"])
     
     if source == "Books to Scrape":
         if os.path.exists('data/books_clean.csv'):
             df_books = pd.read_csv('data/books_clean.csv')
             st.write(f"Total : {len(df_books)} livres.")
             st.dataframe(df_books.head(20))
-            
             st.subheader("Prix des livres")
             st.bar_chart(df_books['V2_prix'].head(20))
         else:
-            st.error("Fichier books_clean.csv introuvable dans le dossier data/")
+            st.error("Fichier books_clean.csv introuvable dans data/")
             
     elif source == "Gaaraas Auto":
         if os.path.exists('data/gaaraas_clean.csv'):
             df_gaaraas = pd.read_csv('data/gaaraas_clean.csv')
             st.write(f"Total : {len(df_gaaraas)} voitures.")
             st.dataframe(df_gaaraas.head(20))
-            
             st.subheader("Répartition des marques")
             st.bar_chart(df_gaaraas['V1_marque'].value_counts().head(10))
         else:
-            st.error("Fichier gaaraas_clean.csv introuvable dans le dossier data/")
+            st.error("Fichier gaaraas_clean.csv introuvable dans data/")
+
+    elif source == "Dakar-Auto":
+        if os.path.exists('data/dakar_auto_clean.csv'):
+            df_dakar = pd.read_csv('data/dakar_auto_clean.csv')
+            st.write(f"Total : {len(df_dakar)} voitures.")
+            st.dataframe(df_dakar.head(20))
+            st.subheader("Types de véhicules")
+            st.bar_chart(df_dakar['V3_type_vehicule'].value_counts().head(10))
+        else:
+            st.error("Fichier dakar_auto_clean.csv introuvable dans data/")
 
 with tab4:
     st.header("Formulaires d'évaluation")
     st.write("Merci de donner votre avis sur cette application.")
     
-    st.markdown(" Formulaire Kobo")
+    st.subheader("Formulaire Kobo")
     st.markdown("[Cliquez ici pour accéder au formulaire Kobo](https://ee-eu.kobotoolbox.org/x/ex9p5OyF)")
     
-    st.markdown(" Formulaire Google Forms")
+    st.subheader("Formulaire Google Forms")
     st.markdown("[Cliquez ici pour accéder au formulaire Google Forms](https://forms.gle/3vg95FNpRBSqUdaP9)")
