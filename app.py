@@ -131,32 +131,98 @@ with tab3:
 
 with tab4:
     st.header("Dashboard des données nettoyées")
+    st.write("Données collectées avec Selenium puis nettoyées.")
+    
     source = st.selectbox("Choisir une source de données", ["Books to Scrape", "Gaaraas Auto", "Dakar-Auto"])
     
     if source == "Books to Scrape":
         if os.path.exists('data/books_clean.csv'):
             df_books = pd.read_csv('data/books_clean.csv')
-            st.write(f"Total : {len(df_books)} livres.")
-            st.dataframe(df_books.head(20))
-            st.bar_chart(df_books['V2_prix'].head(20))
+            
+            # Filtres interactifs (comme sur la capture)
+            st.subheader("Filtres")
+            col_f1, col_f2 = st.columns(2)
+            with col_f1:
+                categorie = st.selectbox("Catégorie", ["Toutes"] + list(df_books['V8_categorie'].unique()))
+            with col_f2:
+                prix_min, prix_max = st.slider("Fourchette de prix (£)", 
+                                               float(df_books['V2_prix'].min()), 
+                                               float(df_books['V2_prix'].max()), 
+                                               (float(df_books['V2_prix'].min()), float(df_books['V2_prix'].max())))
+            
+            # Application des filtres
+            df_filtered = df_books.copy()
+            if categorie != "Toutes":
+                df_filtered = df_filtered[df_filtered['V8_categorie'] == categorie]
+            df_filtered = df_filtered[(df_filtered['V2_prix'] >= prix_min) & (df_filtered['V2_prix'] <= prix_max)]
+            
+            # Métriques (KPI)
+            st.divider()
+            col1, col2, col3, col4 = st.columns(4)
+            col1.metric("Livres", len(df_filtered))
+            col2.metric("Prix moyen", f"£{df_filtered['V2_prix'].mean():.2f}")
+            col3.metric("Note moyenne", f"{df_filtered['V5_note'].map({'One':1, 'Two':2, 'Three':3, 'Four':4, 'Five':5}).mean():.2f} / 5")
+            col4.metric("En stock", f"{(df_filtered['V3_dispo'] == 'In stock').mean() * 100:.0f} %")
+            
+            # Graphiques
+            st.divider()
+            col_g1, col_g2 = st.columns(2)
+            with col_g1:
+                st.subheader("Répartition des notes")
+                st.bar_chart(df_filtered['V5_note'].value_counts())
+            with col_g2:
+                st.subheader("Prix moyen selon la note (£)")
+                st.bar_chart(df_filtered.groupby('V5_note')['V2_prix'].mean())
+                
+            st.subheader("Prix moyen par catégorie (10 catégories les plus fournies, £)")
+            st.bar_chart(df_filtered.groupby('V8_categorie')['V2_prix'].mean().sort_values(ascending=False).head(10))
+            
+            with st.expander("Voir le tableau des données"):
+                st.dataframe(df_filtered, use_container_width=True)
+                
         else:
-            st.error("Fichier introuvable.")
+            st.error("Fichier books_clean.csv introuvable dans data/")
+            
     elif source == "Gaaraas Auto":
         if os.path.exists('data/gaaraas_clean.csv'):
             df_gaaraas = pd.read_csv('data/gaaraas_clean.csv')
-            st.write(f"Total : {len(df_gaaraas)} voitures.")
-            st.dataframe(df_gaaraas.head(20))
-            st.bar_chart(df_gaaraas['V1_marque'].value_counts().head(10))
+            
+            col1, col2, col3 = st.columns(3)
+            col1.metric("Total Voitures", len(df_gaaraas))
+            col2.metric("Prix Moyen (FCFA)", f"{df_gaaraas['V4_prix'].mean():,.0f}")
+            col3.metric("Marques", df_gaaraas['V1_marque'].nunique())
+            
+            st.divider()
+            col_g1, col_g2 = st.columns(2)
+            with col_g1:
+                st.subheader("Top 10 des marques")
+                st.bar_chart(df_gaaraas['V1_marque'].value_counts().head(10))
+            with col_g2:
+                st.subheader("Boîte de vitesses")
+                st.bar_chart(df_gaaraas['V6_boite_vitesses'].value_counts())
+                
+            with st.expander("Voir le tableau des données"):
+                st.dataframe(df_gaaraas, use_container_width=True)
         else:
-            st.error("Fichier introuvable.")
+            st.error("Fichier gaaraas_clean.csv introuvable dans data/")
+
     elif source == "Dakar-Auto":
         if os.path.exists('data/dakar_auto_clean.csv'):
             df_dakar = pd.read_csv('data/dakar_auto_clean.csv')
-            st.write(f"Total : {len(df_dakar)} voitures.")
-            st.dataframe(df_dakar.head(20))
+            
+            col1, col2, col3 = st.columns(3)
+            col1.metric("Total Voitures", len(df_dakar))
+            col2.metric("Prix Moyen (FCFA)", f"{df_dakar['V2_prix'].mean():,.0f}")
+            col3.metric("Types de véhicules", df_dakar['V3_type_vehicule'].nunique())
+            
+            st.divider()
+            st.subheader("Répartition par type de véhicule")
             st.bar_chart(df_dakar['V3_type_vehicule'].value_counts().head(10))
+            
+            with st.expander("Voir le tableau des données"):
+                st.dataframe(df_dakar, use_container_width=True)
         else:
-            st.error("Fichier introuvable.")
+            st.error("Fichier dakar_auto_clean.csv introuvable dans data/")
 
 with tab5:
     st.header("Formulaires d'évaluation")
