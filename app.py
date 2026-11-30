@@ -39,7 +39,7 @@ with tab2:
     
     st.subheader("Books to Scrape")
     try:
-        df_books_raw = pd.read_csv('books_raw_webscraper.csv')
+        df_books_raw = pd.read_csv('book_raw_webscraper.csv')
         st.write(f"{df_books_raw.shape[0]} lignes, {df_books_raw.shape[1]} colonnes")
         st.dataframe(df_books_raw, use_container_width=True)
         
@@ -51,7 +51,7 @@ with tab2:
                 mime='text/csv',
             )
     except FileNotFoundError:
-        st.warning("Le fichier books_raw_webscraper.csv n'est pas encore disponible.")
+        st.warning("Le fichier book_raw_webscraper.csv n'est pas encore disponible.")
         
     st.subheader("Gaaraas")
     try:
