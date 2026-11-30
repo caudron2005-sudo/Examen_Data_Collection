@@ -6,24 +6,41 @@ import os
 st.set_page_config(page_title="Projet Data Collection", layout="wide")
 
 st.title("Application de Collecte de Données - Examen")
-st.markdown("Application de scraping, visualisation et évaluation des données.")
+st.markdown("Cette application permet de collecter, télécharger et visualiser des données.")
 
-tab1, tab2, tab3, tab4 = st.tabs([
-    "1. Collecte de données", 
-    "2. Importation no-code", 
-    "3. Tableau de bord", 
-    "4. Formulaire d'évaluation"
+tab1, tab2, tab3, tab4, tab5 = st.tabs([
+    "1. Présentation & Données", 
+    "2. Scraper en direct",
+    "3. Importation no-code", 
+    "4. Tableau de bord", 
+    "5. Formulaire d'évaluation"
 ])
 
 with tab1:
     st.header("Collecte de données")
+    st.info("Le scraping complet via Selenium a été effectué sur Google Colab (voir le notebook fourni dans le repo).")
     
-    st.subheader("Scraper en direct (Démo sur le Cloud)")
-    st.write("Puisque Selenium ne tourne pas sur Streamlit Cloud, cette démo utilise une méthode allégée pour extraire les livres en direct.")
+    st.subheader("Données déjà collectées")
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        st.write("**Books to Scrape**")
+        st.write("998 livres collectés.")
+    with col2:
+        st.write("**Gaaraas**")
+        st.write("243 voitures collectées.")
+    with col3:
+        st.write("**Dakar-Auto**")
+        st.write("100 voitures collectées.")
+        
+    st.write("Vous pouvez visualiser ces données dans l'onglet 'Tableau de bord'.")
+
+with tab2:
+    st.header("Scraper des données sur plusieurs pages")
+    st.write("Choisissez le nombre de pages à parcourir pour extraire les livres en direct.")
     
-    nb_pages = st.slider("Nombre de pages à scraper (Books to Scrape) :", min_value=1, max_value=5, value=2)
+    nb_pages = st.slider("Nombre de pages (Books to Scrape) :", min_value=1, max_value=10, value=2)
     
-    if st.button("Lancer le scraping"):
+    if st.button("Lancer le scraping en direct"):
         with st.spinner("Scraping en cours..."):
             import requests
             from bs4 import BeautifulSoup
@@ -51,29 +68,59 @@ with tab1:
                 mime='text/csv',
             )
 
-    st.divider()
-    st.subheader("Données déjà collectées via Selenium (Colab)")
-    col1, col2, col3 = st.columns(3)
-    with col1:
-        st.write("**Books to Scrape**")
-        st.write("998 livres collectés.")
-    with col2:
-        st.write("**Gaaraas**")
-        st.write("243 voitures collectées.")
-    with col3:
-        st.write("**Dakar-Auto**")
-        st.write("100 voitures collectées.")
-        
-    st.write("Vous pouvez visualiser ces données dans l'onglet 'Tableau de bord'.")
-
-    st.markdown("Cette application permet de collecter, télécharger et visualiser des données sur des livres, des voitures d'occasion et la climatologie du Sénégal.")
-    st.markdown("- **Bibliothèques Python** : pandas, streamlit, requests, BeautifulSoup")
-    st.markdown("- **Sources des données** : [Books to Scrape](https://books.toscrape.com), [Gaaraas](https://www.gaaraas.com), [Dakar Auto](https://dakar-auto.com)")
-    st.write("")
-    st.header("Scraper des données sur plusieurs pages")
-    st.write("Choisissez le site et le nombre de pages à parcourir (100 pages au maximum). La collecte s'arrête d'elle-même quand le site n'a plus de pages.")
-
 with tab3:
+    st.header("Télécharger les données brutes (Web Scraper)")
+    st.write("Les fichiers ci-dessous ont été extraits avec l'extension Chrome 'Web Scraper' (sans nettoyage).")
+    
+    st.subheader("Données brutes Books to Scrape")
+    try:
+        df_books_raw = pd.read_csv('books_raw_webscraper1.csv')
+        st.write(f"{df_books_raw.shape[0]} lignes, {df_books_raw.shape[1]} colonnes")
+        st.dataframe(df_books_raw, use_container_width=True)
+        
+        with open('books_raw_webscraper1.csv', 'rb') as f:
+            st.download_button(
+                label="Télécharger books_raw_webscraper1.csv",
+                data=f,
+                file_name='books_raw_webscraper1.csv',
+                mime='text/csv',
+            )
+    except FileNotFoundError:
+        st.warning("Le fichier books_raw_webscraper1.csv n'est pas encore disponible.")
+        
+    st.subheader("Données brutes Gaaraas")
+    try:
+        df_gaaraas_raw = pd.read_csv('gaaraas_raw_webscraper.csv')
+        st.write(f"{df_gaaraas_raw.shape[0]} lignes, {df_gaaraas_raw.shape[1]} colonnes")
+        st.dataframe(df_gaaraas_raw, use_container_width=True)
+        
+        with open('gaaraas_raw_webscraper.csv', 'rb') as f:
+            st.download_button(
+                label="Télécharger gaaraas_raw_webscraper.csv",
+                data=f,
+                file_name='gaaraas_raw_webscraper.csv',
+                mime='text/csv',
+            )
+    except FileNotFoundError:
+        st.warning("Le fichier gaaraas_raw_webscraper.csv n'est pas encore disponible.")
+
+    st.subheader("Données brutes Dakar-Auto")
+    try:
+        df_dakar_raw = pd.read_csv('dakar_auto_raw_webscraper.csv')
+        st.write(f"{df_dakar_raw.shape[0]} lignes, {df_dakar_raw.shape[1]} colonnes")
+        st.dataframe(df_dakar_raw, use_container_width=True)
+        
+        with open('dakar_auto_raw_webscraper.csv', 'rb') as f:
+            st.download_button(
+                label="Télécharger dakar_auto_raw_webscraper.csv",
+                data=f,
+                file_name='dakar_auto_raw_webscraper.csv',
+                mime='text/csv',
+            )
+    except FileNotFoundError:
+        st.warning("Le fichier dakar_auto_raw_webscraper.csv n'est pas encore disponible.")
+
+with tab4:
     st.header("Dashboard des données nettoyées")
     
     source = st.selectbox("Choisir une source de données", ["Books to Scrape", "Gaaraas Auto", "Dakar-Auto"])
@@ -108,7 +155,7 @@ with tab3:
         else:
             st.error("Fichier dakar_auto_clean.csv introuvable dans data/")
 
-with tab4:
+with tab5:
     st.header("Formulaires d'évaluation")
     st.write("Merci de donner votre avis sur cette application.")
     
