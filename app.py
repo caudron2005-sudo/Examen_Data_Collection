@@ -37,8 +37,13 @@ with tab2:
     st.header("Télécharger les données brutes (Web Scraper)")
     st.write("Les fichiers ci-dessous ont été extraits avec l'extension Chrome 'Web Scraper' (sans nettoyage).")
     
+    # --- BOOKS ---
     st.subheader("Données brutes Books to Scrape")
     try:
+        df_books_raw = pd.read_csv('books_raw_webscraper.csv')
+        st.write("Aperçu des données brutes :")
+        st.dataframe(df_books_raw.head(5))
+        
         with open('books_raw_webscraper.csv', 'rb') as f:
             st.download_button(
                 label="Télécharger books_raw_webscraper.csv",
@@ -47,10 +52,15 @@ with tab2:
                 mime='text/csv',
             )
     except FileNotFoundError:
-        st.warning("Le fichier books_raw_webscraper.csv n'est pas encore disponible sur le dépôt.")
+        st.warning("Le fichier books_raw_webscraper.csv n'est pas encore disponible.")
         
+    # --- GAARAAS ---
     st.subheader("Données brutes Gaaraas")
     try:
+        df_gaaraas_raw = pd.read_csv('gaaraas_raw_webscraper.csv')
+        st.write("Aperçu des données brutes :")
+        st.dataframe(df_gaaraas_raw.head(5))
+        
         with open('gaaraas_raw_webscraper.csv', 'rb') as f:
             st.download_button(
                 label="Télécharger gaaraas_raw_webscraper.csv",
@@ -59,7 +69,9 @@ with tab2:
                 mime='text/csv',
             )
     except FileNotFoundError:
-        st.warning("Le fichier gaaraas_raw_webscraper.csv n'est pas encore disponible sur le dépôt.")
+        st.warning("Le fichier gaaraas_raw_webscraper.csv n'est pas encore disponible.")
+
+    # --- DAKAR AUTO ---
     st.subheader("Données brutes Dakar-Auto")
     try:
         df_dakar_raw = pd.read_csv('dakar_auto_raw_webscraper.csv')
