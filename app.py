@@ -20,13 +20,19 @@ with tab1:
     st.info("Le scraping complet via Selenium a été effectué sur Google Colab (voir le notebook fourni dans le repo).")
     
     st.subheader("Données déjà collectées")
-    col1, col2 = st.columns(2)
+        st.subheader("Données déjà collectées")
+    col1, col2, col3 = st.columns(3)
     with col1:
-        st.write("Books to Scrape (Selenium)")
-        st.write("998 livres collectés et nettoyés.")
+        st.write("**Books to Scrape**")
+        st.write("998 livres collectés.")
     with col2:
-        st.write("Gaaraas (Selenium)")
-        st.write("243 voitures collectées et nettoyées.")
+        st.write("**Gaaraas**")
+        st.write("243 voitures collectées.")
+    with col3:
+        st.write("**Dakar-Auto**")
+        st.write("Données collectées via Selenium.")
+        
+    st.write("Vous pouvez visualiser ces données dans l'onglet 'Tableau de bord'.")
         
     st.write("Vous pouvez visualiser ces données dans l'onglet 'Dashboard'.")
 
